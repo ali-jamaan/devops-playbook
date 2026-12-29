@@ -1,0 +1,44 @@
+services:
+  petclinic:
+    build:
+      context: ../app
+      dockerfile: ../docker/Dockerfile
+      target: production
+    env_file:
+      - path: ../app/.env
+        required: false
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      MYSQL_PASS: ${MYSQL_PASSWORD}
+      MYSQL_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
+    networks:
+      - petclinic-net
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:26.10
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    volumes:
+      - petclinic-db:/var/lib/mysql
+    networks:
+      - petclinic-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  petclinic-net:
+
+volumes:
+  petclinic-db:
