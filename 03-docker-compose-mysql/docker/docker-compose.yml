@@ -1,14 +1,15 @@
 services:
   petclinic:
     build:
-      context: ../app
-      dockerfile: ../docker/Dockerfile
+      context: ../../app
+      dockerfile: ../03-docker-compose-mysql/Dockerfile
       target: production
     env_file:
-      - path: ../app/.env
+      - path: ../../app/.env
         required: false
     environment:
       SPRING_PROFILES_ACTIVE: mysql
+      MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASS: ${MYSQL_PASSWORD}
       MYSQL_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
     networks:
